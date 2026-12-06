@@ -139,12 +139,12 @@ export const CASES = [
         ['1', 'node, a Talos VM on Proxmox'],
         ['6', 'platform layers reconciled by Flux from git'],
         ['1', 'backup restored into a scratch namespace'],
-        ['14 days', 'of nightly backups kept'],
+        ['14 days', 'retention on a nightly schedule'],
         ['2', 'findings fixed during the backup layer'],
       ],
       outcome: [
         'The platform base is complete as of 2026-12-06. Velero backed up a canary, restored it into a scratch namespace, and the restored stamp matched.',
-        'The pre-check caught two problems in the backup layer. Nothing set the pod security labels the backup agent needs on its namespace, and my own records had the storage bucket in the wrong region. Both are fixed, in the cluster and in the records.',
+        'Two problems came up in the backup layer. The pre-check caught that nothing set the pod security labels the backup agent needs on its namespace. Then the storage location stayed unavailable because my own records had the bucket in the wrong region. Both are fixed, in the cluster and in the records.',
         'There are no application workloads on it yet. This is the platform they will land on.',
       ],
       next: [

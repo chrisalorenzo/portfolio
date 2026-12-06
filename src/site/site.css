@@ -145,6 +145,8 @@ figcaption a{color:var(--fg-2)}
 .stack{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin:0 0 1rem}
 .stack li{font-family:var(--font-mono);font-size:.78rem;color:var(--fg-2);background:var(--surface);border:var(--bw) solid var(--line-soft);border-radius:6px;padding:.2rem .5rem}
 .case-vis{display:grid;gap:16px}
+/* Grid items default to min-width:auto; let wide tables scroll in their box. */
+.case-vis,.case-vis>*,.shape dd{min-width:0}
 .shape{display:grid;gap:0;margin:0}
 .shape>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(24px,4vh,40px) 0;border-top:var(--bw) solid var(--line-soft)}
 .shape dt{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:.35rem}
@@ -152,8 +154,8 @@ figcaption a{color:var(--fg-2)}
 .shape dd p{margin:0 0 .9rem}
 .shape dd ul{margin:0 0 .9rem;padding-left:1.1rem}
 .shape dd li{margin-bottom:.4rem}
-.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--bw);background:var(--line-soft);border:var(--bw) solid var(--line-soft);border-radius:var(--r);overflow:hidden;margin:0 0 1.2rem;padding:0;list-style:none}
-.numbers li{background:var(--surface);padding:1rem 1.1rem}
+.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 1.2rem;padding:0;list-style:none}
+.numbers li{background:var(--surface);padding:1rem 1.1rem;border:var(--bw) solid var(--line);border-radius:var(--r)}
 .numbers b{display:block;font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:800;letter-spacing:-.02em;color:var(--fg);line-height:1.1}
 .numbers span{font-size:.86rem;color:var(--fg-2)}
 .checks{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -371,7 +373,8 @@ figcaption a{color:var(--fg-2)}
 @media (max-width:640px){
   :root{--head-h:56px}
   body{font-size:16px}
-  .brand .name{display:none}
+  /* The wordmark is visually hidden but stays the brand link's name. */
+  .brand .name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .head-in{gap:.4rem}
   .head ul{gap:0}
   .head ul a{font-size:.9rem;padding:0 .45rem}
@@ -385,6 +388,11 @@ figcaption a{color:var(--fg-2)}
   .matrix thead{display:none}
   .matrix tr{display:grid;grid-template-columns:minmax(0,1fr);padding:.6rem 0;border-bottom:var(--bw) solid var(--line-soft)}
   .matrix th,.matrix td{border:0;padding:.15rem 0}
+}
+@media (max-width:360px){
+  .head ul a{padding:0 .3rem}
+  .search-btn{min-width:40px;padding:0 .5rem}
+  .head .btn{padding:0 .55rem}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:0s!important;scroll-behavior:auto!important}
