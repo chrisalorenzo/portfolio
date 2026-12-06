@@ -5,18 +5,19 @@
   "type": "module",
   "scripts": {
     "prebuild": "node scripts/gen-meta.mjs",
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr && node scripts/prerender.mjs && pagefind --site dist",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "postbuild": "node scripts/check-csp.mjs",
     "test": "node --test scripts/tests/*.test.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "pagefind": "1.6.0",
     "parse5": "^7.3.0",
     "vite": "^6.4.2"
   }
