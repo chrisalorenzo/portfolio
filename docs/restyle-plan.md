@@ -1,5 +1,7 @@
 # Portfolio Restyle Plan
 
+**Superseded again 2026-12-06:** see [`DESIGN.md`](../DESIGN.md) for the current design. `Site.jsx` and the other files named below no longer exist.
+
 Implementation spec for applying [`brand.md`](brand.md) (Rosé Pine spine, `pine`
 signature accent) to this site. `brand.md` sets the shared tokens; this file is
 the portfolio-specific execution plan.
