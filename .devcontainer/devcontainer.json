@@ -1,0 +1,11 @@
+{
+  "name": "portfolio (CI image)",
+  "build": {
+    "dockerfile": "../ci/image/Containerfile",
+    "context": "..",
+    "args": {
+      "CI_REGISTRY": "${localEnv:CI_REGISTRY}"
+    }
+  },
+  "remoteUser": "root"
+}
