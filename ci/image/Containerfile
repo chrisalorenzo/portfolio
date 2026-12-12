@@ -1,0 +1,26 @@
+# Portfolio CI and devcontainer image. FROM the shared ci-base (Node 22,
+# Python, gitleaks, shellcheck, git, curl), plus the npm cache. The
+# validate workflow installs nothing that ci-base lacks. See README.md.
+#
+# The registry host is not written in this repository. CI_REGISTRY comes
+# from the CI_REGISTRY Actions variable in CI and from the CI_REGISTRY
+# environment variable for the devcontainer. With it unset the base
+# reference is invalid and the build stops.
+ARG CI_REGISTRY
+ARG CI_BASE_IMAGE=ash/ci-base:2026-10-23
+
+FROM ${CI_REGISTRY}/${CI_BASE_IMAGE} AS system
+
+FROM system AS deps
+# Only the manifests: no source enters the image.
+COPY package.json package-lock.json /src/
+WORKDIR /src
+# npm cache for package-lock.json. The GitHub Node CI workflow uses Node 22,
+# the same major version as ci-base.
+RUN npm ci --no-audit --no-fund \
+    && rm -rf node_modules
+
+FROM system
+COPY --from=deps /root/.npm /root/.npm
+COPY ci/image/smoke-test.sh /usr/local/lib/ci-portfolio/smoke-test.sh
+RUN sh /usr/local/lib/ci-portfolio/smoke-test.sh
