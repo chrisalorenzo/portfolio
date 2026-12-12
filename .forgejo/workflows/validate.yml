@@ -3,6 +3,10 @@ name: validate
 
 on:
   push:
+    branches-ignore:
+      - "wip/**"
+    tags:
+      - "**"
 
 jobs:
   validate:
@@ -13,6 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Check workflow triggers
+        run: python3 scripts/check-workflow-triggers.py
 
       - name: Install tools
         run: |
