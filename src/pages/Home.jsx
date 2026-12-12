@@ -2,10 +2,16 @@ import { CASES, EMAIL, EXPERIENCE, NOTES, RESUME, SIDE, BLOG } from '../site/dat
 import { AllowList, GridBg } from '../site/Diagrams.jsx';
 import { CaseSummary, SideList } from '../site/Parts.jsx';
 
+const METRICS = [
+  ['1 → 7', 'Network segments', '/work/network-segmentation/#outcome'],
+  ['2', 'Resolvers after cutover', '/work/ha-dns/#outcome'],
+  ['1 → 3', 'Talos control-plane nodes', '/work/kubernetes-platform/#outcome'],
+];
+
 const PROOF = [
-  ['network-segmentation', 'Segmented my home network:', '4 tests that passed for the wrong reason, each fixed.'],
-  ['ha-dns', 'Highly available DNS:', 'byte-identical gravity sets, failover proven.'],
-  ['kubernetes-platform', 'Kubernetes:', 'one-node Talos cluster on Proxmox, 6 platform layers, backup restore proven.'],
+  ['network-segmentation', 'Network segmentation', 'default block across seven segments.'],
+  ['ha-dns', 'DNS cutover', 'moved to the services network and tested failover.'],
+  ['kubernetes-platform', 'Kubernetes recovery', 'three Talos control planes, etcd snapshot decrypted and workload backup restored.'],
 ];
 
 export default function Home() {
@@ -17,10 +23,10 @@ export default function Home() {
           <div>
             <p className="role">IT Service Desk Analyst II, Tier 2 escalations, Hialeah, FL</p>
             <h1 id="hero-h">Christopher Lorenzo</h1>
-            <p className="lede">I run Tier 2 escalations at work and a segmented, monitored Proxmox lab at home.</p>
+            <p className="lede">I handle Tier 2 escalations and am looking for a network or infrastructure role.</p>
             <ul className="proof" aria-label="Proof points">
               {PROOF.map(([slug, lead, rest]) => (
-                <li key={slug}><span><a href={`/work/${slug}/`}>{lead}</a> {rest}</span></li>
+                <li key={slug}><span><a href={`/work/${slug}/`}>{lead}</a> · {rest}</span></li>
               ))}
             </ul>
             <p className="actions">
@@ -30,9 +36,17 @@ export default function Home() {
           </div>
           <figure className="fig">
             <div className="panel"><AllowList /></div>
-            <figcaption>The allow list after segmentation, by role. Moving paths are allowed traffic; drawn from the case study, not a live feed.</figcaption>
+            <figcaption>The firewall allow list after segmentation. The DNS resolver is on the services network.</figcaption>
           </figure>
         </div>
+      </section>
+
+      <section className="metrics-band" aria-label="Lab outcomes">
+        <ul className="wrap metrics">
+          {METRICS.map(([value, label, href]) => (
+            <li key={href}><a href={href}><strong>{value}</strong><span>{label}</span></a></li>
+          ))}
+        </ul>
       </section>
 
       <section className="sec" aria-labelledby="work-h">
@@ -40,6 +54,7 @@ export default function Home() {
           <p className="kicker">Work</p>
           <h2 className="h2" id="work-h">Case studies, strongest first</h2>
           {CASES.map((c, i) => <CaseSummary key={c.slug} c={c} i={i} />)}
+          <p><a className="link" href="/skills/">Skills and the work that proves them</a></p>
           <SideList items={SIDE} />
         </div>
       </section>

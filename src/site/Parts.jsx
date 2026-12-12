@@ -18,7 +18,7 @@ export function Checks({ checks }) {
               <tr key={name}>
                 <th scope="row">{name}</th>
                 <td>{detail}</td>
-                <td><Status s={state === 'fixed' ? 'running' : state}>{state}</Status></td>
+                <td><Status s={state}>{state}</Status></td>
               </tr>
             ))}
           </tbody>
@@ -28,19 +28,36 @@ export function Checks({ checks }) {
   );
 }
 
+function DiagramPanel({ Diagram, slug }) {
+  const dialog = `diagram-${slug}`;
+  return (
+    <figure className="diagram-figure">
+      <div className="panel">
+        <Diagram id={`dg-${slug}`} />
+        <button className="btn btn-ghost diagram-open" type="button" data-diagram-open={dialog}
+          aria-haspopup="dialog" aria-controls={dialog} hidden>Enlarge diagram</button>
+      </div>
+      <dialog id={dialog} className="diagram-dialog" aria-label="Enlarged case study diagram" data-pagefind-ignore="all">
+        <form method="dialog"><button className="btn btn-ghost" autoFocus>Close diagram</button></form>
+        <div className="diagram-scroll" role="region" aria-label="Scrollable diagram" tabIndex={0}><Diagram id={`dg-${slug}-zoom`} /></div>
+      </dialog>
+    </figure>
+  );
+}
+
 /* The picture that goes with a case: a diagram, its check table, or both. */
 export function CaseVisual({ c, full = false }) {
-  const panel = (child) => <div className="panel">{child}</div>;
+  const panel = (Diagram) => <DiagramPanel Diagram={Diagram} slug={c.slug} />;
   if (c.visual === 'checks') {
     return (
       <div className="case-vis">
-        {full && panel(<AllowList id={`dg-${c.slug}`} />)}
+        {full && panel(AllowList)}
         <Checks checks={c.checks} />
       </div>
     );
   }
-  if (c.visual === 'dns') return <div className="case-vis">{panel(<HaDns id={`dg-${c.slug}`} />)}</div>;
-  if (c.visual === 'layers') return <div className="case-vis">{panel(<K8sLayers id={`dg-${c.slug}`} />)}</div>;
+  if (c.visual === 'dns') return <div className="case-vis">{panel(HaDns)}</div>;
+  if (c.visual === 'layers') return <div className="case-vis">{panel(K8sLayers)}</div>;
   return <div className="case-vis"><Checks checks={c.checks} /></div>;
 }
 

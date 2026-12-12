@@ -32,17 +32,17 @@ export default function Case({ c }) {
           <h2 className="sr-only" id="shape-h">The case in five parts</h2>
           <dl className="shape">
             {LABELS.map(([key, label]) => (
-              <div key={key}>
+              <div key={key} id={key === 'outcome' ? 'outcome' : undefined}>
                 <dt>{label}</dt>
                 <dd>
                   {key === 'outcome' && (
                     <ul className="numbers" aria-label="Outcome in numbers">
-                      {c.shape.numbers.map(([n, what]) => (
-                        <li key={what}><b>{n}</b> <span>{what}</span></li>
+                      {c.shape.numbers.map(([n, what, source]) => (
+                        <li key={what}><a href={source}><b>{n}</b><span>{what}</span></a></li>
                       ))}
                     </ul>
                   )}
-                  {paras(c.shape[key])}
+                  {key === 'outcome' ? <div id="verification">{paras(c.shape[key])}</div> : paras(c.shape[key])}
                   {key === 'outcome' && <CaseVisual c={c} full />}
                 </dd>
               </div>

@@ -1,11 +1,9 @@
-import { CASES, CERTS, SIDE, SKILLS } from '../site/data.js';
+import { CASES, CERTS, SKILLS } from '../site/data.js';
 import { Status } from '../site/Parts.jsx';
 import PageHead from './PageHead.jsx';
 
 const names = Object.fromEntries([
   ...CASES.map((c) => [`/work/${c.slug}/`, c.title]),
-  ...SIDE.map((p) => [`/work/#${p.id}`, p.title]),
-  ['/lab/', 'The lab'],
 ]);
 
 export default function Skills() {
@@ -13,15 +11,15 @@ export default function Skills() {
     <>
       <PageHead
         kicker="Skills"
-        title="Skills, each linked to the work that proves it"
-        lede="Every row points at a case study or project on this site. If I cannot point at the work, the skill is not on this page."
+        title="Skills and evidence"
+        lede="See where I used each skill and how I checked the result."
       />
       <section className="sec" aria-labelledby="matrix-h">
         <div className="wrap">
           <h2 className="h2" id="matrix-h">Skills matrix</h2>
           <div className="table-scroll">
             <table className="matrix">
-              <caption>Grouped by area. The last column links to the proof.</caption>
+              <caption className="sr-only">Skills, applied work and evidence</caption>
               <thead>
                 <tr><th scope="col">Skill</th><th scope="col">What I did with it</th><th scope="col">Proved in</th></tr>
               </thead>

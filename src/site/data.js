@@ -21,7 +21,7 @@ export const CASES = [
     kicker: 'Network segmentation',
     title: 'Segmenting a flat home network',
     problem: 'One flat LAN meant any client or Wi-Fi device could reach every server port, the hypervisor consoles included.',
-    result: 'Workstations and Wi-Fi are segmented and a blocked port times out from each of them. Servers have not moved yet.',
+    result: 'Workstations and Wi-Fi are segmented, blocked ports time out from both, and DNS now runs on the services network.',
     stack: ['UniFi UDM Pro', 'USW-24-PoE', 'Zone firewall', 'VLANs'],
     visual: 'checks',
     shape: {
@@ -32,7 +32,7 @@ export const CASES = [
       constraints: [
         'The house stays online while devices move, so they moved in a fixed order instead of all at once.',
         'My admin station moved last, so a bad rule could not cut off the station I fix things from.',
-        'Servers stay where they are until the client side is proven.',
+        'I kept servers in place during the client cutover.',
       ],
       did: [
         'Seven segments by role, each in its own zone, blocked between zones by default.',
@@ -40,16 +40,15 @@ export const CASES = [
         'Devices moved in order over two days in November: one canary workstation, the other wired stations, the whole Wi-Fi mesh, my admin station last.',
       ],
       numbers: [
-        ['7', 'segments by role, blocked between zones by default'],
-        ['4', 'tests that passed for the wrong reason, each fixed'],
-        ['2', 'days to move every client, canary first'],
+        ['1 → 7', 'network segments, with default block between zones', 'https://github.com/stayZ3RO/netlab/tree/main/docs/phase-2-vlan-segmentation'],
+        ['4 → 0', 'known false passes after correcting the test setup', '#verification'],
       ],
       outcome: [
-        'Workstations and Wi-Fi are segmented and a blocked port times out from each of them.',
+        'Workstations and Wi-Fi are segmented and a blocked port times out from each. I later moved DNS to the services network and tested failover there.',
         'A test only counts if it would fail without the firewall in the path. A blocked port must time out, and every reachable result needs the first hop of a trace next to it.',
       ],
       next: [
-        'Move the servers onto their own segments with the same test rule, one service at a time.',
+        'Move the remaining services one at a time, using the same test rule.',
       ],
     },
     checks: {
@@ -73,7 +72,7 @@ export const CASES = [
     kicker: 'HA DNS',
     title: 'Highly available DNS, moved onto Proxmox',
     problem: 'DNS for the whole house ran on two Raspberry Pis, and the sync between them had not been checked since a migration.',
-    result: 'Gravity sets are byte-identical, API access is TLS-verified, and the alert path was proven with an induced failure and a controlled failover.',
+    result: 'I moved the DNS pair to the services network and tested failover after the move. Gravity sets are byte-identical and API access is TLS-verified.',
     stack: ['Pi-hole', 'Unbound', 'Keepalived', 'Proxmox'],
     visual: 'dns',
     shape: {
@@ -87,17 +86,17 @@ export const CASES = [
       ],
       did: [
         'A dual-node Pi-hole design behind a Keepalived shared address, with Unbound on each node for local recursive resolution.',
-        'Moved the pair from physical Raspberry Pis to Proxmox VMs.',
+        'Moved the pair from physical Raspberry Pis to Proxmox VMs, then cut DNS over to the services network.',
         'Monitoring on a Proxmox-hosted Docker VM: Prometheus, Grafana, Alertmanager and a Discord alert hook.',
         'Replaced Gravity Sync with Nebula Sync: hourly selective policy sync between the pair.',
       ],
       numbers: [
-        ['2', 'resolver nodes behind 1 shared address'],
-        ['1h', 'between policy syncs, gravity sets byte-identical'],
-        ['1', 'induced failure that proved the alert path end to end'],
+        ['2 → 2', 'resolvers before and after the move from Pis to VMs', post('moving-ha-dns-onto-proxmox')],
+        ['1h', 'between syncs after replacing Gravity Sync', post('from-gravity-sync-to-nebula-sync')],
       ],
       outcome: [
-        'Gravity sets are byte-identical, API access is TLS-verified, and the alert path was proven with an induced failure and a controlled failover.',
+        'I moved the DNS pair to the services network, then confirmed the standby took over the shared address and answered DNS queries.',
+        'Gravity sets are byte-identical and API access is TLS-verified. I also induced a resolver failure to check that the alert reached its destination.',
       ],
       next: [
         'Retire a replication method in the same phase as the migration that made it obsolete. History stays useful only when each record carries its phase date.',
@@ -116,7 +115,7 @@ export const CASES = [
     kicker: 'Kubernetes',
     title: 'A Kubernetes platform, one layer at a time',
     problem: 'I wanted the lab’s platform services declared in git and applied from there, not set up by hand on each VM.',
-    result: 'A one-node Talos cluster on Proxmox runs six platform layers from git, and a backup was restored into a scratch namespace to prove it.',
+    result: 'Three Talos control-plane nodes run the platform. I decrypted an etcd snapshot from object storage and separately restored a workload backup.',
     stack: ['Kubernetes', 'Talos Linux', 'Flux', 'OpenTofu', 'Velero'],
     visual: 'layers',
     shape: {
@@ -125,36 +124,31 @@ export const CASES = [
         'I wanted one declarative place for the platform: certificates, secrets, load balancing, ingress and backups, applied from git.',
       ],
       constraints: [
-        'One spare Proxmox node, so the cluster starts as a single node.',
+        'I started with one spare Proxmox node and brought up the first control-plane VM there.',
         'Nothing exposed to the internet. Ingress sits behind the reverse proxy the lab already has.',
         'No secret in git. Secret values come from a secrets manager at run time.',
         'Each layer is its own reviewed change with a written pre-check, and nothing goes live without my own go for that layer.',
       ],
       did: [
-        'Built a Talos Linux VM on Proxmox from an OpenTofu module.',
+        'Built the first Talos VM on Proxmox from an OpenTofu module, then expanded to three control-plane nodes.',
+        'Backed up etcd to object storage and verified that a stored snapshot could be decrypted.',
         'Flux pulls the cluster configuration from git over SSH with a read-only deploy key. No key material lives in the repository.',
         'Added the platform in six layers, in order: Flux; the Infisical operator for secrets; MetalLB for service addresses; cert-manager with DNS-01, staging issuer first and production after; Traefik behind the existing reverse proxy; Velero with Kopia, backing up to Backblaze B2.',
       ],
       numbers: [
-        ['1', 'node, a Talos VM on Proxmox'],
-        ['6', 'platform layers reconciled by Flux from git'],
-        ['1', 'backup restored into a scratch namespace'],
-        ['14 days', 'retention on a nightly schedule'],
-        ['2', 'findings fixed during the backup layer'],
+        ['1 → 3', 'Talos control-plane nodes', '#verification'],
+        ['1', 'workload backup restored into a scratch namespace', '#verification'],
       ],
       outcome: [
-        'The platform base is complete as of 2026-12-06. Velero backed up a canary, restored it into a scratch namespace, and the restored stamp matched.',
+        'I verified two recovery paths. I decrypted an etcd snapshot retrieved from object storage. In a separate Velero drill, I restored a canary into a scratch namespace and checked that the restored stamp matched.',
         'Two problems came up in the backup layer. The pre-check caught that nothing set the pod security labels the backup agent needs on its namespace. Then the storage location stayed unavailable because my own records had the bucket in the wrong region. Both are fixed, in the cluster and in the records.',
-        'There are no application workloads on it yet. This is the platform they will land on.',
       ],
       next: [
-        'Check the first nightly backup: start time, outcome and size.',
-        'Land the first real workload, a homepage dashboard for the lab.',
-        'Add nodes, and move the network plugin from Flannel to Cilium in its own rebuild.',
+        'Run an etcd restore in an isolated cluster and verify the restored state.',
       ],
     },
     evidence: [],
-    evidenceNote: 'The cluster configuration and the run records for each layer are in a private repository. I can walk through them in an interview.',
+    evidenceNote: 'The outcome above records the checks I ran. I can walk through the recovery procedure in an interview.',
   },
   {
     slug: 'service-desk-automation',
@@ -180,9 +174,8 @@ export const CASES = [
         '4 Grafana dashboards: a leadership queue split with assignee workload, ageing backlog and an SLA watchlist; a personal execution view; knowledge base operations; and queue trends.',
       ],
       numbers: [
-        ['2', 'native dashboard pages, refreshed hourly'],
-        ['4', 'Grafana dashboards, 2 leadership viewers'],
-        ['~10', 'n8n workflows, staged'],
+        ['0 → 2', 'native dashboard pages for queue and knowledge base visibility', '#verification'],
+        ['0 → 4', 'Grafana dashboards for desk operations', '#verification'],
       ],
       outcome: [
         'The dashboards are the live part. Every licensed user can view the native pages, and two leadership stakeholders hold read-only Grafana viewer accounts. Both directors have seen the work and want more of it.',
@@ -235,17 +228,14 @@ export const SIDE = [
   },
 ];
 
-/* Skills matrix. Every row names where it is proved, as routes on this
-   site. A test checks each route exists. */
+/* Skills matrix. Every row names where it is proved, in a case study. A test checks each route exists. */
 const W = (slug) => `/work/${slug}/`;
-const S = (id) => `/work/#${id}`;
 export const SKILLS = [
   ['Networking', [
     ['VLANs and zone firewall policy', 'Seven segments, default block between zones', [W('network-segmentation')]],
     ['UniFi gateway and switching', 'UDM Pro and USW-24-PoE as the core', [W('network-segmentation')]],
     ['Firewall testing', 'Blocked ports must time out; four false passes found and fixed', [W('network-segmentation')]],
-    ['Reverse proxy and HTTPS', 'Caddy on the public edge; Traefik behind it in the cluster', [S('vps-edge'), W('kubernetes-platform')]],
-    ['Remote access without open ports', 'SSH and private services over Tailscale only', [S('vps-edge')]],
+    ['Reverse proxy and HTTPS', 'Traefik ingress behind an existing reverse proxy', [W('kubernetes-platform')]],
   ]],
   ['DNS', [
     ['Pi-hole', 'Two filtering resolvers, policy synced hourly', [W('ha-dns')]],
@@ -254,36 +244,30 @@ export const SKILLS = [
     ['DNS-01 certificates', 'cert-manager, staging issuer before production', [W('kubernetes-platform')]],
   ]],
   ['Virtualization and containers', [
-    ['Proxmox VE', 'DNS pair moved onto Proxmox VMs', [W('ha-dns'), '/lab/']],
-    ['Proxmox Backup Server', 'Dedicated backup node in the lab', ['/lab/']],
+    ['Proxmox VE', 'DNS pair moved onto Proxmox VMs', [W('ha-dns')]],
     ['Docker and Docker Compose', 'Monitoring stack on a Docker VM', [W('ha-dns')]],
-    ['Kubernetes', 'One-node cluster, six platform layers', [W('kubernetes-platform')]],
-    ['Talos Linux', 'Cluster node built as a VM from code', [W('kubernetes-platform')]],
+    ['Kubernetes', 'Three Talos control planes, six platform layers', [W('kubernetes-platform')]],
+    ['Talos Linux', 'Built the first control-plane VM from code and expanded the cluster', [W('kubernetes-platform')]],
+    ['etcd backup verification', 'Decrypted a snapshot retrieved from object storage', [W('kubernetes-platform')]],
     ['Velero backup and restore', 'Canary restored into a scratch namespace', [W('kubernetes-platform')]],
   ]],
   ['Monitoring', [
     ['Prometheus and Alertmanager', 'Alert path proven with an induced failure', [W('ha-dns')]],
     ['Grafana dashboards', 'DNS monitoring; four desk dashboards with leadership viewers', [W('ha-dns'), W('service-desk-automation')]],
-    ['Uptime Kuma and ntfy', 'Public edge watched, alerts to Discord and ntfy', [S('vps-edge')]],
   ]],
   ['Automation and IaC', [
-    ['OpenTofu', 'Talos VM module; reusable VPC module', [W('kubernetes-platform'), S('cloud-networking')]],
+    ['OpenTofu', 'Proxmox VM module for Talos', [W('kubernetes-platform')]],
     ['GitOps with Flux', 'Cluster state pulled from git, read-only key', [W('kubernetes-platform')]],
-    ['Python and pytest', 'Drift checker with 101 tests', [S('cloud-networking')]],
-    ['CI on every push', 'Format, validate and tests gate each change', [S('cloud-networking')]],
     ['n8n workflows', 'About 10 desk workflows, auth checked first', [W('service-desk-automation')]],
-    ['PowerShell', 'Windows triage toolkit used on the desk', [S('diagnostic-toolkit')]],
   ]],
   ['Security', [
     ['Least-privilege network allows', 'Narrow allows by role, everything else blocked', [W('network-segmentation')]],
     ['Secrets kept out of git', 'Infisical operator delivers values at run time', [W('kubernetes-platform')]],
-    ['Host hardening', 'No public SSH on the VPS', [S('vps-edge')]],
     ['TLS-verified API access', 'Sync between resolvers over verified TLS', [W('ha-dns')]],
   ]],
   ['Service desk', [
     ['Ticketing API automation', 'Reports refuse to run on failed auth', [W('service-desk-automation')]],
     ['Queue reporting for leadership', 'Native pages and Grafana viewers', [W('service-desk-automation')]],
-    ['Windows triage tooling', 'Guided diagnostics with ticket-ready summaries', [S('diagnostic-toolkit')]],
   ]],
 ];
 

@@ -210,3 +210,11 @@ Routes live in `src/entry-server.jsx`.
 - 2026-12-06: the skills matrix, which the 2026-11-17 direction ruled out
   as a skills card, is in by the owner's go. It stays a table where every
   row links to its proof.
+
+- 2026-12-12: the owner requested a linked outcomes band, a role sought
+  in the hero, violet primary actions and result rules, and zoomable
+  case diagrams. The case numbers link to the public check record.
+- 2026-12-12: the owner requested entry motion, card hover lift and view
+  transitions. Entry motion is limited to the section marker. Text
+  stays visible from first paint. Portfolio-only CSS and the local
+  diagram dialog script keep the shared blog assets unchanged.

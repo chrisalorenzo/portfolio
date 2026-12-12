@@ -7,3 +7,114 @@
 @media (max-width:980px){
   .hero-in>figure{order:2}
 }
+
+/* Recruiter route and evidence */
+.hero .role, .kicker, .head ul a[aria-current] { color: var(--accent); }
+.proof li::before { background: var(--wire); }
+.proof a:hover, .head ul a:hover, .search-btn:hover { color: var(--accent); }
+.btn:not(.btn-ghost) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn:not(.btn-ghost):hover { background: var(--surface); color: var(--accent); }
+.btn-ghost:hover, .search-btn:hover { border-color: var(--accent); color: var(--accent); }
+.result, .exp blockquote { border-inline-start: 3px solid var(--accent); }
+.exp blockquote p { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+
+.metrics-band {
+  background: var(--bg-2);
+  border-bottom: var(--bw) solid var(--line-soft);
+}
+.metrics {
+  margin-block: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+}
+.metrics li + li { border-inline-start: var(--bw) solid var(--line); }
+.metrics a {
+  display: grid;
+  gap: .35rem;
+  padding: clamp(.75rem, 2vw, 1.65rem);
+  height: 100%;
+  text-decoration: none;
+}
+.metrics strong {
+  font-size: clamp(1.35rem, 3.2vw, 2.65rem);
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+.metrics span { color: var(--fg-2); font-size: .87rem; line-height: 1.3; }
+.metrics a:hover strong, .metrics a:focus-visible strong { color: var(--accent); }
+
+#outcome, #verification { scroll-margin-top: calc(var(--head-h) + 1rem); }
+#outcome dd { max-width: none; }
+#verification { max-width: 68ch; }
+.shape dd .numbers { padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.numbers li { padding: 0; }
+.numbers a { display: block; padding: .9rem; height: 100%; text-decoration: none; }
+.numbers a b { color: var(--accent); }
+.numbers a:hover span { text-decoration: underline; }
+.matrix th, .matrix td { padding-block: .48rem; }
+.matrix .grp th { color: var(--accent); }
+
+.diagram-figure { margin: 0; }
+.diagram-figure .panel { display: grid; justify-items: end; }
+.diagram-figure .dg { width: 100%; max-height: 620px; }
+.diagram-open { margin-top: .5rem; font-size: .85rem; }
+.diagram-open[hidden] { display: none; }
+.diagram-dialog {
+  width: min(96vw, 1100px);
+  max-height: 92dvh;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--fg);
+  overflow: auto;
+}
+.diagram-dialog::backdrop { background: color-mix(in srgb, var(--bg-2) 80%, transparent); }
+.diagram-dialog form { text-align: right; }
+.diagram-scroll { overflow: auto; }
+.diagram-scroll .dg { width: 100%; min-width: 660px; }
+.dg-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+.dg-route:hover .dg-flow { stroke-width: 4; stroke-dasharray: none; }
+main .dg-node-ok { stroke: var(--line); }
+main .dg-sync { stroke: var(--wire); }
+.case-vis .dg-route:not(:hover) .dg-flow { animation: none; }
+.hero .dg-flow { animation-duration: 3.4s; }
+
+@media (min-width: 981px) {
+  .case-flip:has(.diagram-figure) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
+@media (max-width: 640px) {
+  .metrics a { padding-inline: .55rem; }
+  .metrics li:first-child a { padding-inline-start: 0; }
+  .matrix th, .matrix td { padding-block: .12rem; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .notes a { transition: transform .14s, border-color .14s; }
+  .notes a:hover { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sec .kicker::before {
+      transform-origin: left;
+      animation: marker-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes marker-in { from { transform: scaleX(.35); } }
+  }
+
+  @view-transition { navigation: auto; }
+  :root:has(main:is([data-route="/"], [data-route^="/work/"]:not([data-route="/work/"]))) main {
+    view-transition-name: portfolio-content;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(portfolio-content), ::view-transition-new(portfolio-content) { animation-duration: .16s; }
+}

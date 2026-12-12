@@ -97,9 +97,10 @@ export function Page({ path, index = true, children }) {
       <a className="skip" href="#main">Skip to content</a>
       <Header path={path} />
       <SearchDialog />
-      <main id="main" {...(index ? { 'data-pagefind-body': '' } : {})}>{children}</main>
+      <main id="main" tabIndex={-1} data-route={path} {...(index ? { 'data-pagefind-body': '' } : {})}>{children}</main>
       <Cta />
       <Footer />
+      <script src="/portfolio.js" defer />
     </>
   );
 }
