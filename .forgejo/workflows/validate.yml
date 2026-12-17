@@ -2,9 +2,10 @@
 name: validate
 
 on:
+  pull_request:
   push:
-    branches-ignore:
-      - "wip/**"
+    branches:
+      - main
     tags:
       - "**"
 
