@@ -15,7 +15,7 @@ export default function Contact() {
         <div className="contact-side">
           <a className="btn btn-solid" href="./resume.pdf">Download resume</a>
           <div className="socials">
-            <a href="https://github.com/stayZ3ro">GitHub <span className="arr">↗</span></a>
+            <a href="https://github.com/chrisalorenzo">GitHub <span className="arr">↗</span></a>
             <a href="https://www.linkedin.com/in/christopher-l-2118351ab">LinkedIn <span className="arr">↗</span></a>
           </div>
         </div>
