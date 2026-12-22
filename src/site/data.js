@@ -35,7 +35,7 @@ export const SYSTEMS = [
     diagram: 'dns',
     outcome: 'High-availability DNS with recursive resolution, moved from Raspberry Pis to Proxmox VMs.',
     pills: ['Pi-hole', 'Unbound', 'Keepalived', 'Proxmox'],
-    links: { github: 'https://github.com/stayZ3RO/dns' },
+    links: { github: 'https://github.com/chrisalorenzo/dns' },
     body: {
       type: 'declog',
       blocks: [
@@ -65,8 +65,8 @@ export const SYSTEMS = [
        (https://blog.chrisalorenzo.com/blog/the-segmentation-tests-that-passed-for-the-wrong-reason/)
        and point github at the Phase 2 folder below. */
     links: {
-      writeup: 'https://github.com/stayZ3RO/netlab/tree/main/docs/phase-2-vlan-segmentation',
-      github: 'https://github.com/stayZ3RO/netlab',
+      writeup: 'https://github.com/chrisalorenzo/netlab/tree/main/docs/phase-2-vlan-segmentation',
+      github: 'https://github.com/chrisalorenzo/netlab',
     },
     body: {
       type: 'declog',
@@ -103,7 +103,7 @@ export const SYSTEMS = [
     title: 'VPS cloud edge',
     outcome: 'Public edge on a Netcup VPS: Caddy, HTTPS, a monitored status page, and a hardened host.',
     pills: ['Netcup', 'Caddy', 'Uptime Kuma', 'Tailscale'],
-    links: { github: 'https://github.com/stayZ3RO/vps-lab' },
+    links: { github: 'https://github.com/chrisalorenzo/vps-lab' },
     body: {
       type: 'list',
       items: [
@@ -134,7 +134,7 @@ export const SYSTEMS = [
     title: 'Cloud networking as code',
     outcome: 'The VLAN mental model from my rack, expressed as reviewable infrastructure as code. Nothing applied yet.',
     pills: ['OpenTofu', 'Python', 'pytest', 'GitHub Actions'],
-    links: { github: 'https://github.com/stayZ3RO/cloud-netlab' },
+    links: { github: 'https://github.com/chrisalorenzo/cloud-netlab' },
     body: {
       type: 'list',
       items: [

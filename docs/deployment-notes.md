@@ -16,7 +16,7 @@ git push origin main
   |
 Forgejo (primary, self-hosted)
   |
-GitHub (push mirror): https://github.com/stayZ3RO/portfolio
+GitHub (push mirror): https://github.com/chrisalorenzo/portfolio
   |
 Cloudflare Pages build (npm run build, output dist/)
   |
